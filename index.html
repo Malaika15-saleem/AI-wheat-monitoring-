@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pakistan Wheat Warehouse Monitoring — PASSCO</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --blue:#1a4fa0;--blue2:#2563eb;--blue-light:#eff6ff;--blue-mid:#bfdbfe;
+  --green:#166534;--green2:#16a34a;--green-light:#f0fdf4;
+  --amber:#92400e;--amber2:#d97706;--amber-light:#fffbeb;
+  --red:#991b1b;--red2:#dc2626;--red-light:#fef2f2;
+  --gray-50:#f8fafc;--gray-100:#f1f5f9;--gray-200:#e2e8f0;
+  --gray-300:#cbd5e1;--gray-400:#94a3b8;--gray-500:#64748b;
+  --gray-600:#475569;--gray-700:#334155;--gray-800:#1e293b;--gray-900:#0f172a;
+  --border:#e2e8f0;--text:#1e293b;--text-soft:#64748b;
+  --shadow:0 1px 3px rgba(0,0,0,0.08),0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md:0 4px 6px -1px rgba(0,0,0,0.08),0 2px 4px -1px rgba(0,0,0,0.04);
+  --shadow-lg:0 10px 15px -3px rgba(0,0,0,0.08),0 4px 6px -2px rgba(0,0,0,0.04);
+}
+body{background:#f0f4f8;font-family:'Inter',system-ui,sans-serif;font-size:13px;color:var(--text);min-height:100vh;}
+
+/* ── TOPBAR ── */
+.topbar{
+  background:linear-gradient(135deg,#0f2d6b 0%,#1a4fa0 60%,#1e56b4 100%);
+  color:#fff;padding:0 24px;height:56px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 12px rgba(15,45,107,0.35);
+}
+.topbar-left{display:flex;align-items:center;gap:14px;}
+.gov-emblem{
+  width:36px;height:36px;background:#fff;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 0 3px rgba(255,255,255,0.2);flex-shrink:0;
+}
+.gov-emblem svg{width:22px;height:22px;}
+.brand{display:flex;flex-direction:column;}
+.brand-title{font-size:14px;font-weight:700;letter-spacing:0.01em;line-height:1.2;}
+.brand-sub{font-size:10px;opacity:0.75;letter-spacing:0.02em;margin-top:1px;}
+.topbar-center{display:flex;align-items:center;gap:6px;}
+.nav-tab{
+  font-size:11px;font-weight:500;padding:5px 14px;border-radius:6px;cursor:pointer;
+  color:rgba(255,255,255,0.75);transition:all .15s;border:none;background:none;
+}
+.nav-tab:hover,.nav-tab.active{background:rgba(255,255,255,0.18);color:#fff;}
+.topbar-right{display:flex;align-items:center;gap:12px;}
+.live-pill{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.12);padding:4px 12px;border-radius:20px;border:1px solid rgba(255,255,255,0.2);}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 6px #4ade80;animation:blink 1.5s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.live-text{font-size:10px;font-weight:600;letter-spacing:0.04em;}
+.hdr-time{font-family:'JetBrains Mono',monospace;font-size:11px;opacity:0.85;background:rgba(0,0,0,0.2);padding:4px 10px;border-radius:6px;}
+
+/* ── LAYOUT ── */
+.app-body{display:flex;height:calc(100vh - 56px);}
+.sidebar{width:220px;background:#fff;border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0;}
+.main-area{flex:1;overflow-y:auto;padding:18px 20px;display:flex;flex-direction:column;gap:16px;}
+
+/* ── SIDEBAR ── */
+.sidebar-section{padding:12px 14px 6px;font-size:9px;font-weight:700;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.08em;margin-top:4px;}
+.sidebar-item{
+  display:flex;align-items:center;gap:10px;padding:8px 14px;
+  cursor:pointer;transition:background .12s;border-left:3px solid transparent;font-size:12px;font-weight:500;color:var(--gray-600);
+}
+.sidebar-item:hover{background:var(--gray-50);}
+.sidebar-item.active{background:var(--blue-light);color:var(--blue2);border-left-color:var(--blue2);font-weight:600;}
+.sidebar-item svg{width:15px;height:15px;flex-shrink:0;opacity:0.7;}
+.sidebar-item.active svg{opacity:1;}
+.sidebar-badge{margin-left:auto;font-size:9px;font-weight:700;padding:1px 6px;border-radius:10px;background:var(--red-light);color:var(--red2);}
+.sidebar-divider{height:1px;background:var(--border);margin:6px 0;}
+.wh-sidebar-item{
+  padding:10px 14px;cursor:pointer;border-left:3px solid transparent;
+  transition:all .12s;border-bottom:1px solid var(--gray-100);
+}
+.wh-sidebar-item:hover{background:var(--gray-50);}
+.wh-sidebar-item.active{background:var(--blue-light);border-left-color:var(--blue2);}
+.wh-sb-name{font-size:12px;font-weight:600;color:var(--gray-800);}
+.wh-sb-loc{font-size:10px;color:var(--text-soft);margin-top:1px;}
+.wh-sb-bar{height:3px;background:var(--gray-200);border-radius:2px;margin-top:6px;overflow:hidden;}
+.wh-sb-fill{height:100%;border-radius:2px;transition:width .6s;}
+.wh-sb-meta{display:flex;justify-content:space-between;margin-top:4px;}
+.wh-sb-pct{font-size:9px;font-weight:600;color:var(--text-soft);}
+
+/* ── KPI CARDS ── */
+.kpi-row{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;}
+.kpi{
+  background:#fff;border:1px solid var(--border);border-radius:10px;
+  padding:12px 14px;position:relative;overflow:hidden;
+  box-shadow:var(--shadow);
+}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:10px 10px 0 0;}
+.kpi.blue::before{background:var(--blue2);}
+.kpi.green::before{background:var(--green2);}
+.kpi.amber::before{background:var(--amber2);}
+.kpi.red::before{background:var(--red2);}
+.kpi.violet::before{background:#7c3aed;}
+.kpi.teal::before{background:#0d9488;}
+.kpi-icon{position:absolute;top:10px;right:12px;width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;opacity:0.12;}
+.kpi-icon svg{width:16px;height:16px;}
+.kpi-label{font-size:9px;color:var(--text-soft);font-weight:600;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:5px;}
+.kpi-val{font-size:24px;font-weight:700;color:var(--gray-900);line-height:1;font-family:'JetBrains Mono',monospace;}
+.kpi-sub{font-size:10px;color:var(--text-soft);margin-top:4px;display:flex;align-items:center;gap:4px;}
+.kpi-trend{font-size:9px;font-weight:600;padding:1px 5px;border-radius:4px;}
+.trend-up{background:#dcfce7;color:#166534;}
+.trend-dn{background:#fee2e2;color:#991b1b;}
+
+/* ── SECTION HEADER ── */
+.section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.section-title{font-size:11px;font-weight:700;color:var(--gray-700);text-transform:uppercase;letter-spacing:0.07em;display:flex;align-items:center;gap:8px;}
+.section-title::before{content:'';width:3px;height:14px;background:var(--blue2);border-radius:2px;}
+.section-actions{display:flex;gap:6px;}
+.btn-sm{font-size:10px;font-weight:600;padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:#fff;color:var(--gray-600);cursor:pointer;transition:all .12s;}
+.btn-sm:hover{background:var(--gray-50);border-color:var(--gray-300);}
+.btn-primary{background:var(--blue2);color:#fff;border-color:var(--blue2);}
+.btn-primary:hover{background:#1d4ed8;}
+
+/* ── WAREHOUSE CARDS ── */
+.wh-grid{display:flex;flex-direction:column;gap:14px;}
+.wh-card{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);}
+.wh-card-header{
+  padding:10px 16px;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--border);
+  background:linear-gradient(90deg,#f8fafc,#fff);
+}
+.wh-hdr-left{display:flex;align-items:center;gap:10px;}
+.wh-color-bar{width:4px;height:36px;border-radius:2px;flex-shrink:0;}
+.wh-hdr-info{}
+.wh-hdr-name{font-size:13px;font-weight:700;color:var(--gray-900);}
+.wh-hdr-loc{font-size:10px;color:var(--text-soft);margin-top:1px;display:flex;align-items:center;gap:4px;}
+.wh-hdr-right{display:flex;align-items:center;gap:8px;}
+.wh-chip{font-size:10px;padding:3px 10px;border-radius:20px;font-weight:600;border:1px solid;}
+.chip-blue{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe;}
+.chip-green{background:#f0fdf4;color:#15803d;border-color:#bbf7d0;}
+.chip-amber{background:#fffbeb;color:#b45309;border-color:#fde68a;}
+.chip-red{background:#fef2f2;color:#b91c1c;border-color:#fecaca;}
+.wh-expand-btn{
+  font-size:10px;font-weight:600;padding:4px 10px;border-radius:6px;
+  border:1px solid var(--border);background:#fff;color:var(--blue2);cursor:pointer;
+  display:flex;align-items:center;gap:4px;transition:all .12s;
+}
+.wh-expand-btn:hover{background:var(--blue-light);border-color:var(--blue-mid);}
+.wh-stats-row{display:flex;gap:0;border-bottom:1px solid var(--border);}
+.wh-stat{flex:1;padding:8px 14px;border-right:1px solid var(--border);font-size:10px;}
+.wh-stat:last-child{border-right:none;}
+.wh-stat-label{color:var(--text-soft);margin-bottom:2px;font-weight:500;}
+.wh-stat-val{font-weight:700;color:var(--gray-800);font-size:13px;}
+
+/* ── GODAM GRID ── */
+.godams-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--border);}
+.godam{border-right:1px solid var(--border);overflow:hidden;}
+.godam:last-child{border-right:none;}
+.godam-hdr{
+  padding:8px 12px;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--gray-100);background:var(--gray-50);cursor:pointer;
+  transition:background .12s;
+}
+.godam-hdr:hover{background:var(--blue-light);}
+.godam-hdr-left{display:flex;align-items:center;gap:8px;}
+.godam-status-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.godam-label{font-size:11px;font-weight:700;color:var(--gray-700);}
+.godam-count-wrap{display:flex;align-items:center;gap:6px;}
+.godam-count{font-size:22px;font-weight:700;color:var(--gray-900);font-family:'JetBrains Mono',monospace;transition:color .4s;}
+.count-delta{font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;opacity:0;transition:opacity .25s;}
+.delta-up{background:#dcfce7;color:#166534;}
+.delta-dn{background:#fee2e2;color:#991b1b;}
+.delta-show{opacity:1!important;}
+
+/* ── CAMERA VIEW ── */
+.cam-wrap{position:relative;background:#1a1f2e;height:200px;overflow:hidden;cursor:pointer;}
+.cam-canvas{width:100%;height:100%;display:block;}
+.cam-ui{position:absolute;inset:0;pointer-events:none;}
+.cam-overlay-tl{position:absolute;top:7px;left:8px;display:flex;flex-direction:column;gap:3px;}
+.cam-overlay-tr{position:absolute;top:7px;right:8px;display:flex;flex-direction:column;align-items:flex-end;gap:3px;}
+.cam-overlay-bl{position:absolute;bottom:7px;left:8px;display:flex;align-items:center;gap:5px;}
+.cam-overlay-br{position:absolute;bottom:7px;right:8px;}
+.cam-badge{font-size:8.5px;font-weight:700;color:#fff;background:rgba(15,25,55,0.82);padding:2px 7px;border-radius:3px;font-family:'JetBrains Mono',monospace;letter-spacing:0.04em;backdrop-filter:blur(2px);}
+.cam-badge.green{background:rgba(22,101,52,0.88);}
+.cam-badge.red{background:rgba(153,27,27,0.88);}
+.cam-badge.amber{background:rgba(146,64,14,0.88);}
+.cam-time-badge{font-size:8.5px;color:rgba(255,255,255,0.9);background:rgba(0,0,0,0.5);padding:2px 7px;border-radius:3px;font-family:'JetBrains Mono',monospace;backdrop-filter:blur(2px);}
+.ai-pulse{width:6px;height:6px;border-radius:50%;background:#4ade80;box-shadow:0 0 5px #4ade80;animation:blink 1.2s infinite;}
+.scan-line{position:absolute;left:0;right:0;height:1px;background:rgba(74,222,128,0.25);animation:scan 3s linear infinite;}
+@keyframes scan{0%{top:0}100%{top:100%}}
+/* Corner brackets (CCTV style) */
+.cam-corner{position:absolute;width:12px;height:12px;border-color:rgba(74,222,128,0.6);border-style:solid;}
+.cam-corner.tl{top:4px;left:4px;border-width:2px 0 0 2px;}
+.cam-corner.tr{top:4px;right:4px;border-width:2px 2px 0 0;}
+.cam-corner.bl{bottom:4px;left:4px;border-width:0 0 2px 2px;}
+.cam-corner.br{bottom:4px;right:4px;border-width:0 2px 2px 0;}
+
+/* ── CAPACITY BAR ── */
+.godam-footer{padding:6px 12px;display:flex;align-items:center;gap:8px;border-top:1px solid var(--gray-100);}
+.bar-track{flex:1;height:6px;background:var(--gray-200);border-radius:3px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:3px;transition:width .6s;}
+.bar-pct{font-size:10px;font-weight:600;color:var(--text-soft);min-width:32px;text-align:right;font-family:'JetBrains Mono',monospace;}
+
+/* ── GODAM DETAIL PANEL ── */
+.godam-detail{display:none;border-top:1px solid var(--border);background:#fafbff;animation:slideDown .2s ease;}
+@keyframes slideDown{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.godam-detail.open{display:block;}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--border);}
+.detail-cell{background:#fff;padding:10px 14px;}
+.detail-cell-label{font-size:9px;font-weight:600;color:var(--text-soft);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;}
+.detail-cell-val{font-size:16px;font-weight:700;color:var(--gray-900);font-family:'JetBrains Mono',monospace;}
+.detail-cell-sub{font-size:10px;color:var(--text-soft);margin-top:2px;}
+.godam-log{padding:8px 14px 12px;}
+.log-title{font-size:10px;font-weight:700;color:var(--gray-600);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid var(--gray-100);}
+.log-item{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--gray-100);}
+.log-item:last-child{border:none;}
+.log-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.log-txt{font-size:10px;color:var(--gray-700);flex:1;}
+.log-time{font-size:9px;color:var(--text-soft);font-family:'JetBrains Mono',monospace;}
+
+/* ── BOTTOM PANELS ── */
+.bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.panel{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);}
+.panel-hdr{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--gray-50);}
+.panel-hdr-title{font-size:11px;font-weight:700;color:var(--gray-700);display:flex;align-items:center;gap:7px;}
+.panel-hdr-title svg{width:14px;height:14px;color:var(--blue2);}
+.panel-body{padding:8px 14px 12px;max-height:240px;overflow-y:auto;}
+
+/* ── ACTIVITY LOG ── */
+.act-item{display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-bottom:1px solid var(--gray-100);}
+.act-item:last-child{border:none;}
+.act-icon-wrap{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.icon-in{background:#dcfce7;}
+.icon-out{background:#fee2e2;}
+.act-body{flex:1;}
+.act-main{font-size:11px;color:var(--gray-800);font-weight:500;line-height:1.3;}
+.act-meta{font-size:10px;color:var(--text-soft);margin-top:2px;}
+.act-time-col{font-size:9px;color:var(--text-soft);font-family:'JetBrains Mono',monospace;white-space:nowrap;margin-top:3px;}
+
+/* ── ALERT PANEL ── */
+.alert-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;margin-bottom:6px;border:1px solid;}
+.alert-item.warn{background:#fffbeb;border-color:#fde68a;}
+.alert-item.info{background:#eff6ff;border-color:#bfdbfe;}
+.alert-item.ok{background:#f0fdf4;border-color:#bbf7d0;}
+.alert-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.alert-txt{font-size:11px;font-weight:500;flex:1;}
+.alert-badge{font-size:9px;font-weight:600;padding:2px 7px;border-radius:10px;}
+
+/* ── CHART ── */
+.mini-chart{display:flex;align-items:flex-end;gap:3px;height:50px;padding:6px 14px;}
+.chart-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;}
+.chart-bar{width:100%;border-radius:3px 3px 0 0;min-height:2px;transition:height .4s;}
+.chart-label{font-size:8px;color:var(--text-soft);font-family:'JetBrains Mono',monospace;}
+
+/* ── WEATHER/STATUS STRIP ── */
+.status-strip{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:8px 16px;box-shadow:var(--shadow);}
+.status-item{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--gray-600);padding:0 10px;border-right:1px solid var(--border);}
+.status-item:last-child{border:none;}
+.status-item svg{width:12px;height:12px;color:var(--blue2);}
+.status-val{font-weight:700;color:var(--gray-800);}
+
+/* ── FOOTER ── */
+.footer{background:#fff;border-top:1px solid var(--border);padding:8px 24px;display:flex;align-items:center;justify-content:space-between;font-size:10px;color:var(--text-soft);}
+.footer-left{display:flex;align-items:center;gap:16px;}
+.footer-badge{display:flex;align-items:center;gap:5px;font-weight:600;color:var(--blue2);}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--gray-300);border-radius:3px;}
+
+/* ── GODAM ACTIVITY LOG (per-godam) ── */
+.godam-act-log{border-top:1px solid var(--border);background:#f8faff;}
+.godam-act-log-hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:6px 12px;background:linear-gradient(90deg,#eef4ff,#f0f8ff);
+  border-bottom:1px solid #dbeafe;cursor:pointer;
+}
+.godam-act-log-hdr-left{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:700;color:#1d4ed8;text-transform:uppercase;letter-spacing:0.05em;}
+.godam-act-log-hdr-left svg{width:12px;height:12px;}
+.godam-act-log-count{font-size:9px;font-weight:700;padding:1px 7px;border-radius:10px;background:#dbeafe;color:#1d4ed8;}
+.godam-act-log-body{max-height:160px;overflow-y:auto;padding:0 12px 8px;display:none;}
+.godam-act-log-arrow{font-size:11px;transition:transform .2s;display:inline-block;margin-left:4px;}
+.godam-act-log-hdr.open .godam-act-log-arrow{transform:rotate(180deg);}
+.gal-item{display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid #f1f5f9;}
+.gal-item:last-child{border:none;}
+.gal-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.gal-txt{flex:1;font-size:10px;color:var(--gray-700);line-height:1.3;}
+.gal-badge{font-size:8px;font-weight:700;padding:1px 5px;border-radius:4px;white-space:nowrap;}
+.gal-time{font-size:9px;color:var(--text-soft);font-family:'JetBrains Mono',monospace;white-space:nowrap;}
+
+/* ── MODAL ── */
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:999;display:flex;align-items:center;justify-content:center;animation:fadeIn .15s;}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:#fff;border-radius:14px;width:660px;max-width:95vw;max-height:85vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 40px rgba(0,0,0,0.18);}
+.modal-hdr{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#f8fafc,#fff);}
+.modal-title{font-size:13px;font-weight:700;color:var(--gray-900);}
+.modal-close{width:26px;height:26px;border-radius:6px;border:1px solid var(--border);background:#fff;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;color:var(--gray-500);}
+.modal-close:hover{background:var(--gray-100);}
+.modal-body{flex:1;overflow-y:auto;padding:16px 18px;}
+.modal-footer{padding:10px 18px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;}
+
+/* ── TOAST ── */
+.toast-container{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;}
+.toast{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;border:1px solid;font-size:11px;font-weight:500;box-shadow:var(--shadow-md);animation:slideUp .2s ease;min-width:220px;max-width:320px;}
+@keyframes slideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.toast.success{background:#f0fdf4;border-color:#bbf7d0;color:#15803d;}
+.toast.info{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8;}
+.toast.warn{background:#fffbeb;border-color:#fde68a;color:#92400e;}
+.toast-icon{font-size:14px;}
+.toast-msg{flex:1;}
+.toast-close{cursor:pointer;opacity:0.6;font-size:13px;}
+</style>
+</head>
+<body>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modal" style="display:none" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-hdr">
+      <span class="modal-title" id="modal-title">—</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn-sm" onclick="closeModal()">Close</button>
+      <button class="btn-sm btn-primary" id="modal-action-btn" style="display:none"></button>
+    </div>
+  </div>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="gov-emblem">
+      <svg viewBox="0 0 32 32" fill="none">
+        <path d="M16 3L4 10h24L16 3z" fill="#1a4fa0"/>
+        <rect x="5" y="13" width="4" height="10" rx="1" fill="#1a4fa0"/>
+        <rect x="14" y="13" width="4" height="10" rx="1" fill="#1a4fa0"/>
+        <rect x="23" y="13" width="4" height="10" rx="1" fill="#1a4fa0"/>
+        <rect x="2" y="24" width="28" height="3" rx="1" fill="#1a4fa0"/>
+      </svg>
+    </div>
+    <div class="brand">
+      <div class="brand-title">PASSCO — Wheat Warehouse Monitoring</div>
+      <div class="brand-sub">Pakistan Agricultural Storage & Services Corporation · Punjab Division</div>
+    </div>
+  </div>
+  <div class="topbar-center">
+    <button class="nav-tab active" onclick="navTo(this,'dashboard')">Dashboard</button>
+    <button class="nav-tab" onclick="navTo(this,'reports')">Reports</button>
+    <button class="nav-tab" onclick="navTo(this,'analytics')">Analytics</button>
+    <button class="nav-tab" onclick="navTo(this,'settings')">Settings</button>
+  </div>
+  <div class="topbar-right">
+    <div class="live-pill">
+      <div class="live-dot"></div>
+      <span class="live-text">LIVE</span>
+    </div>
+    <div class="hdr-time" id="hdr-time">--:--:--</div>
+  </div>
+</div>
+
+<div class="app-body">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-section">Navigation</div>
+  <div class="sidebar-item active" onclick="sidebarNav(this,'overview')">
+    <svg viewBox="0 0 20 20" fill="currentColor"><path d="M2 10l8-7 8 7v9H2z"/></svg>
+    Overview
+  </div>
+  <div class="sidebar-item" onclick="sidebarNav(this,'actlog')">
+    <svg viewBox="0 0 20 20" fill="currentColor"><path d="M3 4h14v2H3V4zm0 5h14v2H3V9zm0 5h8v2H3v-2z"/></svg>
+    Activity Log
+    <span class="sidebar-badge" id="sb-count">0</span>
+  </div>
+  <div class="sidebar-item" onclick="sidebarNav(this,'alerts')">
+    <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 2a8 8 0 100 16A8 8 0 0010 2zm1 11H9v-2h2v2zm0-4H9V6h2v4z"/></svg>
+    Alerts
+  </div>
+  <div class="sidebar-item" onclick="sidebarNav(this,'inventory')">
+    <svg viewBox="0 0 20 20" fill="currentColor"><path d="M2 11l8-8 8 8v7H2v-7zm10 5V11h-4v5h4z"/></svg>
+    Inventory
+  </div>
+  <div class="sidebar-divider"></div>
+  <div class="sidebar-section">Warehouses</div>
+  <div class="wh-sidebar-item active" onclick="scrollToWH('W1')">
+    <div class="wh-sb-name">Patoki Warehouse</div>
+    <div class="wh-sb-loc">📍 Patoki, Kasur District</div>
+    <div class="wh-sb-bar"><div class="wh-sb-fill" id="sb-bar-W1" style="width:74%;background:#1a56a4"></div></div>
+    <div class="wh-sb-meta">
+      <span class="wh-sb-pct" id="sb-pct-W1">74%</span>
+      <span class="wh-sb-pct" id="sb-stacks-W1">80/110</span>
+    </div>
+  </div>
+  <div class="wh-sidebar-item" onclick="scrollToWH('W2')">
+    <div class="wh-sb-name">Buchki Warehouse</div>
+    <div class="wh-sb-loc">📍 Buchki, Sheikhupura</div>
+    <div class="wh-sb-bar"><div class="wh-sb-fill" id="sb-bar-W2" style="width:68%;background:#15803d"></div></div>
+    <div class="wh-sb-meta">
+      <span class="wh-sb-pct" id="sb-pct-W2">68%</span>
+      <span class="wh-sb-pct" id="sb-stacks-W2">89/115</span>
+    </div>
+  </div>
+  <div class="wh-sidebar-item" onclick="scrollToWH('W3')">
+    <div class="wh-sb-name">Kasur Warehouse</div>
+    <div class="wh-sb-loc">📍 Kasur, Punjab</div>
+    <div class="wh-sb-bar"><div class="wh-sb-fill" id="sb-bar-W3" style="width:42%;background:#d97706"></div></div>
+    <div class="wh-sb-meta">
+      <span class="wh-sb-pct" id="sb-pct-W3">42%</span>
+      <span class="wh-sb-pct" id="sb-stacks-W3">71/105</span>
+    </div>
+  </div>
+  <div class="sidebar-divider"></div>
+  <div class="sidebar-section">Quick Info</div>
+  <div style="padding:10px 14px;">
+    <div style="font-size:10px;color:var(--text-soft);line-height:1.6;">
+      <div>🌾 Wheat Season: <strong>Rabi 2025</strong></div>
+      <div>📦 Unit: <strong>50 kg / sack</strong></div>
+      <div>🏛️ Authority: <strong>PASSCO Punjab</strong></div>
+      <div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--gray-100);">
+        Last Audit: <strong id="last-audit">Today</strong>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN AREA -->
+<div class="main-area" id="main-area">
+
+  <!-- STATUS STRIP -->
+  <div class="status-strip">
+    <div class="status-item">
+      <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4v4l3 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>
+      System: <span class="status-val" style="color:#15803d">● Operational</span>
+    </div>
+    <div class="status-item">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12 L8 4 L14 12"/></svg>
+      Cameras: <span class="status-val">6 / 6 Active</span>
+    </div>
+    <div class="status-item">
+      <svg viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="2" width="12" height="12" rx="2"/></svg>
+      AI Vision: <span class="status-val" style="color:#2563eb">Tracking</span>
+    </div>
+    <div class="status-item">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg>
+      Last Sync: <span class="status-val" id="last-sync">--:--:--</span>
+    </div>
+    <div class="status-item">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6a5 5 0 0110 0c0 5-5 9-5 9S3 11 3 6z"/></svg>
+      Location: <span class="status-val">Punjab, Pakistan</span>
+    </div>
+    <div class="status-item">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 9.5a6 6 0 01-6 4.5 6 6 0 01-6-6 6 6 0 016-6 5.5 5.5 0 014.5 2.5"/></svg>
+      Date: <span class="status-val" id="hdr-date">—</span>
+    </div>
+  </div>
+
+  <!-- KPI ROW -->
+  <div class="kpi-row">
+    <div class="kpi blue">
+      <div class="kpi-icon blue" style="background:#2563eb"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M2 10l8-7 8 7v9H2z"/></svg></div>
+      <div class="kpi-label">Total Stacks</div>
+      <div class="kpi-val" id="kpi-total">—</div>
+      <div class="kpi-sub">All warehouses combined</div>
+    </div>
+    <div class="kpi green">
+      <div class="kpi-icon green" style="background:#16a34a"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 3v14M3 10h14" stroke="currentColor" stroke-width="2" fill="none"/></svg></div>
+      <div class="kpi-label">Loaded Today</div>
+      <div class="kpi-val" id="kpi-loaded">0</div>
+      <div class="kpi-sub"><span class="kpi-trend trend-up" id="kpi-loaded-trend">+0</span> sacks in</div>
+    </div>
+    <div class="kpi amber">
+      <div class="kpi-icon amber" style="background:#d97706"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M3 10h14" stroke="currentColor" stroke-width="2" fill="none"/></svg></div>
+      <div class="kpi-label">Picked Today</div>
+      <div class="kpi-val" id="kpi-picked">0</div>
+      <div class="kpi-sub"><span class="kpi-trend trend-dn" id="kpi-picked-trend">-0</span> sacks out</div>
+    </div>
+    <div class="kpi red">
+      <div class="kpi-icon red" style="background:#dc2626"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 2a8 8 0 100 16A8 8 0 0010 2zm1 11H9v-2h2v2zm0-4H9V6h2v4z"/></svg></div>
+      <div class="kpi-label">Low Capacity</div>
+      <div class="kpi-val" id="kpi-low">—</div>
+      <div class="kpi-sub">Godams below 30%</div>
+    </div>
+    <div class="kpi violet">
+      <div class="kpi-icon" style="background:#7c3aed"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 2a8 8 0 100 16A8 8 0 0010 2z"/></svg></div>
+      <div class="kpi-label">Avg. Utilization</div>
+      <div class="kpi-val" id="kpi-util">—</div>
+      <div class="kpi-sub">Across all godams</div>
+    </div>
+    <div class="kpi teal">
+      <div class="kpi-icon" style="background:#0d9488"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M3 4h14v12H3z" stroke="currentColor" fill="none"/><path d="M7 4v12M13 4v12M3 10h14"/></svg></div>
+      <div class="kpi-label">Total Capacity</div>
+      <div class="kpi-val" id="kpi-cap">—</div>
+      <div class="kpi-sub">Max sacks storable</div>
+    </div>
+  </div>
+
+  <!-- WAREHOUSE SECTION -->
+  <div>
+    <div class="section-hdr">
+      <div class="section-title">Warehouse Godam Live View</div>
+      <div class="section-actions">
+        <button class="btn-sm" onclick="exportReport()">📥 Export Report</button>
+        <button class="btn-sm btn-primary" onclick="refreshAll()">⟳ Refresh All</button>
+      </div>
+    </div>
+    <div class="wh-grid" id="wh-root"></div>
+  </div>
+
+  <!-- BOTTOM GRID -->
+  <div class="bottom-grid">
+
+    <!-- ACTIVITY LOG -->
+    <div class="panel">
+      <div class="panel-hdr">
+        <div class="panel-hdr-title">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h12M4 10h12M4 14h6"/></svg>
+          Live Activity Log
+        </div>
+        <span style="font-size:9px;font-weight:600;color:var(--text-soft)" id="act-count-label">0 events today</span>
+      </div>
+      <div class="panel-body" id="act-list">
+        <div class="act-item">
+          <div class="act-icon-wrap icon-in"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1v10M1 6h10" stroke="#166534" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+          <div class="act-body">
+            <div class="act-main">System initialized — all cameras active</div>
+            <div class="act-meta">PASSCO Punjab · Monitoring Started</div>
+          </div>
+          <div class="act-time-col" id="init-time">--:--:--</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALERTS & CHART -->
+    <div class="panel">
+      <div class="panel-hdr">
+        <div class="panel-hdr-title">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2a8 8 0 100 16A8 8 0 0010 2zm0 5v4m0 2v1"/></svg>
+          System Alerts & Storage Summary
+        </div>
+        <span style="font-size:9px;color:var(--text-soft)" id="alert-time">Updated: --:--:--</span>
+      </div>
+      <div class="panel-body">
+        <div id="alert-box"></div>
+        <div style="margin-top:10px;">
+          <div style="font-size:9px;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:6px;">7-Day Load Activity</div>
+          <div class="mini-chart" id="mini-chart"></div>
+          <div style="display:flex;justify-content:space-between;padding:0 14px;margin-top:4px;">
+            <span style="font-size:9px;color:var(--text-soft)">↑ Load-In</span>
+            <span style="font-size:9px;color:var(--text-soft)">↓ Pick-Out</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div><!-- end main-area -->
+</div><!-- end app-body -->
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="footer-left">
+    <div class="footer-badge">🏛️ Government of Pakistan — Ministry of Food Security & Research</div>
+    <span>PASSCO Punjab Division · Wheat Stack Intelligence Platform v2.4</span>
+  </div>
+  <span id="ftr-date">—</span>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════════
+const WHS=[
+  {id:'W1',name:'Patoki Warehouse',loc:'Patoki, Kasur District',color:'#1a4fa0',
+   godams:[
+     {id:'G1A',name:'Godam A-1',stacks:47,cap:60,incharge:'Malik Riaz'},
+     {id:'G1B',name:'Godam A-2',stacks:33,cap:50,incharge:'Abdul Rauf'}
+   ]},
+  {id:'W2',name:'Buchki Warehouse',loc:'Buchki, Sheikhupura',color:'#15803d',
+   godams:[
+     {id:'G2A',name:'Godam B-1',stacks:61,cap:70,incharge:'Tariq Mehmood'},
+     {id:'G2B',name:'Godam B-2',stacks:28,cap:45,incharge:'Ghulam Mustafa'}
+   ]},
+  {id:'W3',name:'Kasur Warehouse',loc:'Kasur, Punjab',color:'#b45309',
+   godams:[
+     {id:'G3A',name:'Godam C-1',stacks:52,cap:65,incharge:'Saeed Akhtar'},
+     {id:'G3B',name:'Godam C-2',stacks:19,cap:40,incharge:'Naveed Ahmad'}
+   ]}
+];
+
+const ST={};
+WHS.forEach(w=>w.godams.forEach(g=>{
+  ST[g.id]={stacks:g.stacks,cap:g.cap,workers:[],logs:[],
+    todayIn:0,todayOut:0,incharge:g.incharge};
+}));
+
+let totalLoaded=0,totalPicked=0,totalEvents=0;
+
+// ═══════════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════════
+function now(){const d=new Date();return[d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':');}
+function dateStr(){return new Date().toLocaleDateString('en-PK',{weekday:'long',year:'numeric',month:'long',day:'numeric'});}
+
+// ═══════════════════════════════════════════════════
+//  KPI UPDATE
+// ═══════════════════════════════════════════════════
+function updateKPIs(){
+  const total=Object.values(ST).reduce((a,g)=>a+g.stacks,0);
+  const cap=Object.values(ST).reduce((a,g)=>a+g.cap,0);
+  const low=Object.values(ST).filter(g=>g.stacks/g.cap<0.3).length;
+  const util=Math.round(total/cap*100);
+  document.getElementById('kpi-total').textContent=total;
+  document.getElementById('kpi-loaded').textContent=totalLoaded;
+  document.getElementById('kpi-picked').textContent=totalPicked;
+  document.getElementById('kpi-low').textContent=low;
+  document.getElementById('kpi-util').textContent=util+'%';
+  document.getElementById('kpi-cap').textContent=cap;
+  document.getElementById('kpi-loaded-trend').textContent='+'+totalLoaded;
+  document.getElementById('kpi-picked-trend').textContent='-'+totalPicked;
+  document.getElementById('sb-count').textContent=totalEvents;
+  document.getElementById('act-count-label').textContent=totalEvents+' events today';
+  updateAlerts(low,util);
+  updateSidebar();
+}
+
+function updateSidebar(){
+  WHS.forEach(w=>{
+    const tot=w.godams.reduce((s,g)=>s+ST[g.id].stacks,0);
+    const cap=w.godams.reduce((s,g)=>s+ST[g.id].cap,0);
+    const pct=Math.round(tot/cap*100);
+    const el=document.getElementById('sb-bar-'+w.id);
+    const pe=document.getElementById('sb-pct-'+w.id);
+    const se=document.getElementById('sb-stacks-'+w.id);
+    if(el)el.style.width=pct+'%';
+    if(pe)pe.textContent=pct+'%';
+    if(se)se.textContent=tot+'/'+cap;
+  });
+}
+
+function updateAlerts(low,util){
+  const box=document.getElementById('alert-box');
+  if(!box)return;
+  const alerts=[];
+  if(low>0) alerts.push({type:'warn',msg:`${low} godam(s) below 30% capacity — restock recommended`,badge:'Warning'});
+  if(util>85) alerts.push({type:'warn',msg:`Overall utilization at ${util}% — near full capacity`,badge:'High Load'});
+  WHS.forEach(w=>w.godams.forEach(g=>{
+    const s=ST[g.id];
+    if(s.stacks/s.cap>0.95) alerts.push({type:'warn',msg:`${g.name} (${w.name}) is 95%+ full`,badge:'Critical'});
+  }));
+  if(alerts.length===0) alerts.push({type:'ok',msg:'All godams operating within normal parameters',badge:'OK'});
+  alerts.push({type:'info',msg:`AI camera vision tracking ${Object.keys(ST).length} godams — all feeds stable`,badge:'Info'});
+  box.innerHTML=alerts.map(a=>`
+    <div class="alert-item ${a.type}">
+      <div class="alert-dot" style="background:${a.type==='warn'?'#d97706':a.type==='ok'?'#15803d':'#2563eb'}"></div>
+      <span class="alert-txt">${a.msg}</span>
+      <span class="alert-badge" style="background:${a.type==='warn'?'#fef3c7':a.type==='ok'?'#dcfce7':'#dbeafe'};color:${a.type==='warn'?'#92400e':a.type==='ok'?'#166534':'#1d4ed8'}">${a.badge}</span>
+    </div>`).join('');
+  document.getElementById('alert-time').textContent='Updated: '+now();
+}
+
+function updateBar(gid){
+  const g=ST[gid];
+  const pct=Math.round(g.stacks/g.cap*100);
+  const fill=document.getElementById('bf-'+gid);
+  const pctEl=document.getElementById('bp-'+gid);
+  const color=pct<30?'#dc2626':pct<60?'#d97706':'#1a56a4';
+  if(fill){fill.style.width=pct+'%';fill.style.background=color;}
+  if(pctEl)pctEl.textContent=pct+'%';
+  // Update status dot
+  const dot=document.getElementById('dot-'+gid);
+  if(dot)dot.style.background=pct<30?'#dc2626':pct<60?'#f59e0b':'#16a34a';
+  // Update warehouse header chip
+  const wh=WHS.find(w=>w.godams.some(dg=>dg.id===gid));
+  if(wh){
+    const tot=wh.godams.reduce((s,dg)=>s+ST[dg.id].stacks,0);
+    const cap=wh.godams.reduce((s,dg)=>s+ST[dg.id].cap,0);
+    const p=Math.round(tot/cap*100);
+    const tEl=document.getElementById('wh-total-'+wh.id);
+    const pEl=document.getElementById('wh-pct-'+wh.id);
+    if(tEl)tEl.textContent=tot+' / '+cap+' stacks';
+    if(pEl){pEl.textContent=p+'% full';pEl.className='wh-chip '+(p<30?'chip-red':p<60?'chip-amber':'chip-green');}
+    // Sidebar bars
+    const sfill=document.getElementById('sb-bar-'+wh.id);
+    if(sfill){sfill.style.width=p+'%';}
+  }
+}
+
+// ═══════════════════════════════════════════════════
+//  DOM BUILD
+// ═══════════════════════════════════════════════════
+function buildDOM(){
+  const root=document.getElementById('wh-root');root.innerHTML='';
+  WHS.forEach(w=>{
+    const totalStacks=w.godams.reduce((s,g)=>s+ST[g.id].stacks,0);
+    const totalCap=w.godams.reduce((s,g)=>s+ST[g.id].cap,0);
+    const pct=Math.round(totalStacks/totalCap*100);
+    const chipClass=pct<30?'chip-red':pct<60?'chip-amber':'chip-green';
+    const card=document.createElement('div');
+    card.className='wh-card';card.id='wh-card-'+w.id;
+    card.innerHTML=`
+      <div class="wh-card-header">
+        <div class="wh-hdr-left">
+          <div class="wh-color-bar" style="background:${w.color}"></div>
+          <div class="wh-hdr-info">
+            <div class="wh-hdr-name">🏗️ ${w.name}</div>
+            <div class="wh-hdr-loc">📍 ${w.loc}</div>
+          </div>
+        </div>
+        <div class="wh-hdr-right">
+          <span class="wh-chip chip-blue" id="wh-total-${w.id}">${totalStacks} / ${totalCap} stacks</span>
+          <span class="wh-chip ${chipClass}" id="wh-pct-${w.id}">${pct}% full</span>
+          <button class="wh-expand-btn" onclick="toggleWhStats('${w.id}')">📊 Details</button>
+        </div>
+      </div>
+      <div class="wh-stats-row" id="wh-stats-${w.id}" style="display:none">
+        <div class="wh-stat"><div class="wh-stat-label">Godams</div><div class="wh-stat-val">${w.godams.length}</div></div>
+        <div class="wh-stat"><div class="wh-stat-label">Total Capacity</div><div class="wh-stat-val">${totalCap} stacks</div></div>
+        <div class="wh-stat"><div class="wh-stat-label">Utilization</div><div class="wh-stat-val" id="wh-util-${w.id}">${pct}%</div></div>
+        <div class="wh-stat"><div class="wh-stat-label">Incharges</div><div class="wh-stat-val">${w.godams.length} staff</div></div>
+        <div class="wh-stat"><div class="wh-stat-label">Location</div><div class="wh-stat-val">${w.loc.split(',')[0]}</div></div>
+      </div>
+      <div class="godams-grid">
+        ${w.godams.map(g=>{
+          const s=ST[g.id];
+          const gpct=Math.round(s.stacks/s.cap*100);
+          const gcolor=gpct<30?'#dc2626':gpct<60?'#f59e0b':'#16a34a';
+          return `
+          <div class="godam" id="godam-${g.id}">
+            <div class="godam-hdr" onclick="toggleGodam('${g.id}')">
+              <div class="godam-hdr-left">
+                <div class="godam-status-dot" id="dot-${g.id}" style="background:${gcolor}"></div>
+                <div class="godam-label">${g.name}</div>
+                <span style="font-size:9px;color:var(--text-soft);margin-left:4px;">Incharge: ${g.incharge}</span>
+              </div>
+              <div class="godam-count-wrap">
+                <span class="godam-count" id="gc-${g.id}">${s.stacks}</span>
+                <span class="count-delta" id="gd-${g.id}"></span>
+                <span style="font-size:10px;color:var(--text-soft);">/ ${s.cap}</span>
+                <svg id="arrow-${g.id}" width="12" height="12" viewBox="0 0 12 12" fill="none" style="margin-left:4px;transition:transform .2s"><path d="M2 4l4 4 4-4" stroke="var(--gray-400)" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </div>
+            </div>
+            <div class="cam-wrap" id="cam-${g.id}">
+              <canvas class="cam-canvas" id="cv-${g.id}" width="400" height="200"></canvas>
+              <div class="cam-ui">
+                <div class="cam-corner tl"></div><div class="cam-corner tr"></div>
+                <div class="cam-corner bl"></div><div class="cam-corner br"></div>
+                <div class="scan-line"></div>
+                <div class="cam-overlay-tl">
+                  <div class="cam-badge">CAM-${g.id} · AI VISION</div>
+                  <div class="cam-badge" id="op-badge-${g.id}" style="display:none"></div>
+                </div>
+                <div class="cam-overlay-tr">
+                  <div class="cam-time-badge" id="ct-${g.id}">--:--:--</div>
+                  <div class="cam-badge">${w.name}</div>
+                </div>
+                <div class="cam-overlay-bl">
+                  <div class="ai-pulse"></div>
+                  <div class="cam-badge">AI STACK COUNT ACTIVE</div>
+                </div>
+                <div class="cam-overlay-br">
+                  <div class="cam-badge" id="st-${g.id}">${s.stacks} stacks</div>
+                </div>
+              </div>
+            </div>
+            <div class="godam-footer">
+              <span style="font-size:9px;color:var(--text-soft);min-width:60px">Storage</span>
+              <div class="bar-track"><div class="bar-fill" id="bf-${g.id}" style="width:${gpct}%;background:${gcolor}"></div></div>
+              <span class="bar-pct" id="bp-${g.id}">${gpct}%</span>
+            </div>
+            <div class="godam-detail" id="detail-${g.id}">
+              <div class="detail-grid">
+                <div class="detail-cell">
+                  <div class="detail-cell-label">Current Stacks</div>
+                  <div class="detail-cell-val" id="d-stacks-${g.id}">${s.stacks}</div>
+                  <div class="detail-cell-sub">of ${s.cap} capacity</div>
+                </div>
+                <div class="detail-cell">
+                  <div class="detail-cell-label">Loaded Today</div>
+                  <div class="detail-cell-val" id="d-in-${g.id}" style="color:#15803d">0</div>
+                  <div class="detail-cell-sub">sacks in</div>
+                </div>
+                <div class="detail-cell">
+                  <div class="detail-cell-label">Picked Today</div>
+                  <div class="detail-cell-val" id="d-out-${g.id}" style="color:#dc2626">0</div>
+                  <div class="detail-cell-sub">sacks out</div>
+                </div>
+              </div>
+              <div class="godam-log">
+                <div class="log-title">📋 Godam Activity Log — ${g.name}</div>
+                <div id="log-${g.id}">
+                  <div class="log-item">
+                    <div class="log-dot" style="background:#64748b"></div>
+                    <div class="log-txt">Monitoring initialized</div>
+                    <div class="log-time" id="log-init-${g.id}">--:--:--</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- PER-GODAM LIVE ACTIVITY LOG (always visible) -->
+            <div class="godam-act-log" id="gal-wrap-${g.id}">
+              <div class="godam-act-log-hdr" onclick="toggleGodamLog('${g.id}')">
+                <div class="godam-act-log-hdr-left">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h12M2 8h12M2 12h7"/></svg>
+                  Activity Log — ${g.name}
+                  <span class="godam-act-log-count" id="gal-count-${g.id}">0 events</span>
+                  <span class="godam-act-log-arrow">▼</span>
+                </div>
+                <span style="font-size:9px;color:var(--text-soft);" id="gal-last-${g.id}">Click to expand</span>
+              </div>
+              <div class="godam-act-log-body" id="gal-${g.id}">
+                <div class="gal-item">
+                  <div class="gal-dot" style="background:#94a3b8"></div>
+                  <span class="gal-txt">System initialized — AI monitoring active</span>
+                  <span class="gal-badge" style="background:#f1f5f9;color:#475569">INIT</span>
+                  <span class="gal-time" id="gal-init-${g.id}">--:--:--</span>
+                </div>
+              </div>
+            </div>
+          </div>`}).join('')}
+      </div>`;
+    root.appendChild(card);
+  });
+  buildMiniChart();
+}
+
+function toggleWhStats(whId){
+  const el=document.getElementById('wh-stats-'+whId);
+  if(el)el.style.display=el.style.display==='none'?'flex':'none';
+}
+
+function toggleGodam(gid){
+  const detail=document.getElementById('detail-'+gid);
+  const arrow=document.getElementById('arrow-'+gid);
+  if(!detail)return;
+  const open=detail.classList.contains('open');
+  detail.classList.toggle('open',!open);
+  if(arrow)arrow.style.transform=open?'rotate(0deg)':'rotate(180deg)';
+  // Update log init times
+  const li=document.getElementById('log-init-'+gid);
+  if(li)li.textContent=now();
+}
+
+function scrollToWH(whId){
+  const el=document.getElementById('wh-card-'+whId);
+  if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+  document.querySelectorAll('.wh-sidebar-item').forEach(i=>i.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+}
+
+function buildMiniChart(){
+  const chart=document.getElementById('mini-chart');if(!chart)return;
+  const days=['M','T','W','T','F','S','S'];
+  const vals=[12,18,8,22,15,28,totalLoaded||5];
+  const max=Math.max(...vals);
+  chart.innerHTML=days.map((d,i)=>`
+    <div class="chart-bar-wrap">
+      <div class="chart-bar" style="height:${Math.round(vals[i]/max*40)}px;background:${i===6?'#2563eb':'#bfdbfe'}"></div>
+      <div class="chart-label">${d}</div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════
+//  ACTIVITY LOG
+// ═══════════════════════════════════════════════════
+function addActivity(type,count,whName,gName,gid){
+  totalEvents++;
+  const isLoad=type==='load';
+  const list=document.getElementById('act-list');
+  if(!list)return;
+  const item=document.createElement('div');
+  item.className='act-item';
+  item.innerHTML=`
+    <div class="act-icon-wrap ${isLoad?'icon-in':'icon-out'}">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+        ${isLoad
+          ?'<path d="M6 1v10M1 6h10" stroke="#166534" stroke-width="1.5" stroke-linecap="round"/>'
+          :'<path d="M1 6h10" stroke="#991b1b" stroke-width="1.5" stroke-linecap="round"/>'}
+      </svg>
+    </div>
+    <div class="act-body">
+      <div class="act-main">${isLoad?'<span style="color:#15803d;font-weight:700">+'+count+' stacks</span> loaded into':'<span style="color:#dc2626;font-weight:700">'+count+' stacks</span> picked from'} <strong>${gName}</strong></div>
+      <div class="act-meta">${whName} · ${isLoad?'LOAD-IN':'LOAD-OUT'} · Worker activity detected</div>
+    </div>
+    <div class="act-time-col">${now()}</div>`;
+  list.insertBefore(item,list.firstChild);
+  if(list.children.length>12)list.removeChild(list.lastChild);
+
+  // Add to godam log (expanded detail panel)
+  addGodamLog(gid,type,count);
+  // Add to per-godam always-visible activity log
+  addGodamActivityLog(gid,type,count,whName,gName);
+}
+
+function addGodamLog(gid,type,count){
+  const logEl=document.getElementById('log-'+gid);if(!logEl)return;
+  const s=ST[gid];
+  const isLoad=type==='load';
+  const item=document.createElement('div');
+  item.className='log-item';
+  item.innerHTML=`
+    <div class="log-dot" style="background:${isLoad?'#15803d':'#dc2626'}"></div>
+    <div class="log-txt">${isLoad?'+'+count+' sacks loaded in':count+' sacks picked out'} · Row ${Math.ceil(s.stacks/9)}</div>
+    <div class="log-time">${now()}</div>`;
+  logEl.insertBefore(item,logEl.firstChild);
+  if(logEl.children.length>6)logEl.removeChild(logEl.lastChild);
+
+  // Update detail stats
+  if(isLoad){s.todayIn+=count;}else{s.todayOut+=count;}
+  const dIn=document.getElementById('d-in-'+gid);
+  const dOut=document.getElementById('d-out-'+gid);
+  const dSt=document.getElementById('d-stacks-'+gid);
+  if(dIn)dIn.textContent=s.todayIn;
+  if(dOut)dOut.textContent=s.todayOut;
+  if(dSt)dSt.textContent=s.stacks;
+}
+
+// ═══════════════════════════════════════════════════
+//  EVENT TRIGGER
+// ═══════════════════════════════════════════════════
+function triggerEvent(gid,whName,gName){
+  const g=ST[gid];
+  const isPickup=Math.random()>0.45;
+  const count=Math.floor(Math.random()*3)+1;
+  const type=isPickup?'pickup':'load';
+  if(isPickup&&g.stacks<=1)return;
+  if(!isPickup&&g.stacks>=g.cap)return;
+
+  spawnWorker(gid,type);
+  const delta=isPickup?-count:count;
+  g.stacks=Math.max(0,Math.min(g.cap,g.stacks+delta));
+  if(isPickup)totalPicked+=count;else totalLoaded+=count;
+
+  const gcEl=document.getElementById('gc-'+gid);
+  const stEl=document.getElementById('st-'+gid);
+  const gdEl=document.getElementById('gd-'+gid);
+  if(gcEl){gcEl.textContent=g.stacks;gcEl.style.color=delta>0?'#15803d':'#dc2626';setTimeout(()=>gcEl.style.color='',1400);}
+  if(stEl)stEl.textContent=g.stacks+' stacks';
+  if(gdEl){gdEl.textContent=delta>0?'+'+delta:delta;gdEl.className='count-delta '+(delta>0?'delta-up':'delta-dn')+' delta-show';setTimeout(()=>gdEl.classList.remove('delta-show'),2200);}
+
+  // Op badge on camera
+  const opBadge=document.getElementById('op-badge-'+gid);
+  if(opBadge){
+    opBadge.textContent=type==='load'?'⟳ LOAD-IN':'⟳ PICK-OUT';
+    opBadge.style.display='block';
+    opBadge.className='cam-badge '+(type==='load'?'green':'red');
+    setTimeout(()=>{if(opBadge)opBadge.style.display='none';},5000);
+  }
+
+  updateBar(gid);
+  updateKPIs();
+  addActivity(type,count,whName,gName,gid);
+  buildMiniChart();
+}
+
+// ═══════════════════════════════════════════════════
+//  CANVAS ENGINE
+// ═══════════════════════════════════════════════════
+const COLS=9,ROW_H=14,COL_W=34,GAP_X=4;
+const BASE_X=22,CANVAS_H=200;
+function getBaseY(H){return Math.round(H*0.82);}
+function stackEdgeRight(){return BASE_X+COLS*(COL_W+GAP_X);}
+
+const SKIN_TONES=['#c68642','#b5722e','#d4956a','#a0622a','#c89060'];
+
+function spawnWorker(gid,type){
+  const g=ST[gid];if(!g.workers)g.workers=[];
+  const H=CANVAS_H;
+  const baseY=getBaseY(H);
+  const totalRows=Math.max(1,Math.ceil(g.stacks/COLS));
+  const targetStackIdx=type==='load'?g.stacks:Math.max(0,g.stacks-1);
+  const targetCol=targetStackIdx%COLS;
+  const targetX=BASE_X+targetCol*(COL_W+GAP_X)+COL_W/2;
+  const targetRow=Math.floor(targetStackIdx/COLS);
+  const skinTone=SKIN_TONES[Math.floor(Math.random()*SKIN_TONES.length)];
+  if(type==='load'){
+    g.workers.push({x:-35,y:baseY,type:'load',phase:'approach',carrying:true,targetX,targetRow,targetCol,anim:0,interactTimer:0,skinTone,id:Date.now()+Math.random()});
+  } else {
+    g.workers.push({x:435,y:baseY,type:'pickup',phase:'approach',carrying:false,targetX,targetRow,targetCol,anim:0,interactTimer:0,skinTone,id:Date.now()+Math.random()});
+  }
+}
+
+function tickWorkers(){
+  WHS.forEach(w=>w.godams.forEach(g=>{
+    const gs=ST[g.id];if(!gs.workers)gs.workers=[];
+    const speed=1.6;
+    gs.workers.forEach(p=>{
+      p.anim++;
+      if(p.phase==='approach'){
+        const dx=p.targetX-p.x;
+        if(Math.abs(dx)<speed+1){p.x=p.targetX;p.phase='interact';p.interactTimer=0;}
+        else p.x+=dx>0?speed:-speed;
+      } else if(p.phase==='interact'){
+        p.interactTimer++;
+        if(p.interactTimer>55){p.carrying=p.type==='pickup';p.phase='leave';p.leaveDir=p.type==='load'?-1:1;}
+      } else if(p.phase==='leave'){
+        p.x+=p.leaveDir*speed;
+      }
+    });
+    gs.workers=gs.workers.filter(p=>p.x>-60&&p.x<460);
+  }));
+}
+
+function drawScene(gid){
+  const cv=document.getElementById('cv-'+gid);if(!cv)return;
+  const ctx=cv.getContext('2d');
+  const W=cv.width,H=cv.height;
+  const g=ST[gid];
+  ctx.clearRect(0,0,W,H);
+
+  // Background
+  const bgGrd=ctx.createLinearGradient(0,0,0,H*0.6);
+  bgGrd.addColorStop(0,'#b0b8c8');bgGrd.addColorStop(1,'#ccd2de');
+  ctx.fillStyle=bgGrd;ctx.fillRect(0,0,W,H*0.6);
+  ctx.fillStyle='#c2c9d6';ctx.fillRect(0,H*0.6,W,H*0.22);
+
+  // Brick texture
+  ctx.strokeStyle='rgba(0,0,0,0.06)';ctx.lineWidth=0.5;
+  for(let r=0;r<7;r++){
+    const wy=H*0.6+r*12;
+    ctx.beginPath();ctx.moveTo(0,wy);ctx.lineTo(W,wy);ctx.stroke();
+    for(let c=0;c<14;c++){
+      const off=(r%2)*W/28;
+      ctx.beginPath();ctx.moveTo(c*W/14+off,wy);ctx.lineTo(c*W/14+off,wy+12);ctx.stroke();
+    }
+  }
+
+  // Floor
+  const fg=ctx.createLinearGradient(0,H*0.82,0,H);
+  fg.addColorStop(0,'#96a0ae');fg.addColorStop(1,'#848e9c');
+  ctx.fillStyle=fg;ctx.fillRect(0,H*0.82,W,H*0.18);
+  ctx.strokeStyle='rgba(0,0,0,0.09)';ctx.lineWidth=0.5;
+  for(let x=0;x<W;x+=36){ctx.beginPath();ctx.moveTo(x,H*0.82);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=H*0.82;y<H;y+=16){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  // Persp lines
+  ctx.strokeStyle='rgba(0,0,0,0.10)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(0,H*0.82);ctx.lineTo(W*0.1,H*0.6);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(W,H*0.82);ctx.lineTo(W*0.9,H*0.6);ctx.stroke();
+
+  // Lights
+  for(let i=0;i<3;i++){
+    const lx=W*0.2+i*(W*0.3);
+    ctx.fillStyle='rgba(255,255,200,0.55)';
+    ctx.beginPath();ctx.roundRect(lx-22,2,44,5,3);ctx.fill();
+    const light=ctx.createRadialGradient(lx,0,0,lx,0,H*0.5);
+    light.addColorStop(0,'rgba(255,255,200,0.10)');light.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=light;ctx.fillRect(0,0,W,H);
+  }
+
+  // Stacks
+  const stacks=g.stacks;
+  const totalRows=Math.ceil(stacks/COLS);
+  const baseY=getBaseY(H);
+  const interactingWorker=(g.workers||[]).find(p=>p.phase==='interact');
+  const highlightRow=interactingWorker!=null?interactingWorker.targetRow:-1;
+
+  // Row guides
+  for(let r=0;r<=totalRows;r++){
+    const ry=baseY-r*(ROW_H+2);
+    const isHL=(r===highlightRow)||(r===highlightRow+1);
+    ctx.strokeStyle=isHL?'rgba(255,180,0,0.7)':'rgba(26,86,164,0.13)';
+    ctx.lineWidth=isHL?1.5:0.5;
+    ctx.setLineDash([3,4]);
+    ctx.beginPath();ctx.moveTo(BASE_X-4,ry);ctx.lineTo(stackEdgeRight()+24,ry);ctx.stroke();
+    ctx.setLineDash([]);
+    if(r<totalRows){
+      const labelX=stackEdgeRight()+5;
+      const label='R'+(r+1);
+      const isH=r===highlightRow;
+      ctx.fillStyle=isH?'rgba(220,60,0,0.90)':'rgba(26,86,164,0.36)';
+      ctx.beginPath();ctx.roundRect(labelX,ry+1,18,ROW_H-2,3);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='bold 7px monospace';ctx.textAlign='center';
+      ctx.fillText(label,labelX+9,ry+ROW_H-3);ctx.textAlign='left';
+    }
+  }
+
+  // Draw sacks
+  for(let i=0;i<stacks;i++){
+    const col=i%COLS,row=Math.floor(i/COLS);
+    const x=BASE_X+col*(COL_W+GAP_X);
+    const y=baseY-row*(ROW_H+2)-ROW_H;
+    const shade=row/Math.max(totalRows-1,1);
+    const isHLRow=(row===highlightRow);
+    const sc=`rgb(${Math.round(186+shade*12)},${Math.round(150+shade*8)},${Math.round(76+shade*6)})`;
+    ctx.fillStyle=sc;ctx.beginPath();ctx.roundRect(x,y,COL_W,ROW_H,3);ctx.fill();
+    if(isHLRow){ctx.strokeStyle='rgba(255,140,0,0.65)';ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect(x,y,COL_W,ROW_H,3);ctx.stroke();}
+    if(i===stacks-1){
+      ctx.fillStyle='rgba(255,255,255,0.25)';ctx.beginPath();ctx.roundRect(x,y,COL_W,ROW_H,3);ctx.fill();
+      ctx.strokeStyle='rgba(255,220,50,0.75)';ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect(x,y,COL_W,ROW_H,3);ctx.stroke();
+    }
+    ctx.fillStyle='rgba(255,255,255,0.18)';ctx.beginPath();ctx.roundRect(x,y,COL_W,3,{upperLeft:3,upperRight:3,lowerLeft:0,lowerRight:0});ctx.fill();
+    ctx.strokeStyle='rgba(80,50,10,0.22)';ctx.lineWidth=0.6;
+    [9,18,26].forEach(lx=>{ctx.beginPath();ctx.moveTo(x+lx,y+2);ctx.lineTo(x+lx,y+ROW_H-2);ctx.stroke();});
+    ctx.fillStyle='#6b4226';ctx.beginPath();ctx.roundRect(x+COL_W/2-4,y-1,8,3,1);ctx.fill();
+    ctx.fillStyle='#8b5e32';ctx.beginPath();ctx.ellipse(x+COL_W/2,y+1,3,2,0,0,Math.PI*2);ctx.fill();
+  }
+
+  if(stacks>0){
+    const bx=BASE_X-4;const bh=totalRows*(ROW_H+2)+6;
+    const by=baseY-bh+4;const bw=Math.min(stacks,COLS)*(COL_W+GAP_X)+6;
+    ctx.strokeStyle='rgba(26,86,164,0.55)';ctx.lineWidth=1;
+    ctx.setLineDash([4,3]);ctx.strokeRect(bx,by,bw,bh);ctx.setLineDash([]);
+    ctx.fillStyle='rgba(15,25,75,0.80)';ctx.beginPath();ctx.roundRect(bx,by-13,136,12,2);ctx.fill();
+    ctx.fillStyle='#fff';ctx.font='bold 8px monospace';
+    ctx.fillText('AI: '+stacks+' stacks | '+totalRows+' rows',bx+4,by-3);
+  }
+
+  (g.workers||[]).forEach(p=>drawWorker(ctx,p,W,H));
+
+  const vgrd=ctx.createRadialGradient(W/2,H/2,W*0.28,W/2,H/2,W*0.82);
+  vgrd.addColorStop(0,'rgba(0,0,0,0)');vgrd.addColorStop(1,'rgba(0,0,0,0.14)');
+  ctx.fillStyle=vgrd;ctx.fillRect(0,0,W,H);
+}
+
+function drawWorker(ctx,p,W,H){
+  ctx.save();
+  const S=1.9;
+  const x=p.x,y=p.y;
+  let faceDir;
+  if(p.type==='load'){faceDir=(p.phase==='leave')?-1:1;}
+  else{faceDir=(p.phase==='leave')?1:-1;}
+  const skinColor=p.skinTone||'#c68642';
+  const shirtColor=p.type==='load'?'#15803d':'#1d4ed8';
+  const pantColor=p.type==='load'?'#14532d':'#1e3a8a';
+  const hatColor=p.type==='load'?'#ca8a04':'#dc2626';
+  const anim=p.anim;
+  const isInteract=(p.phase==='interact');
+  const walkCycle=isInteract?0:Math.sin(anim*0.20);
+  const legSwing=walkCycle*9*S;
+  const bobY=isInteract?0:Math.abs(walkCycle)*2.5;
+  const armSwing=walkCycle*7*S;
+  const bY=y+bobY;
+  const bendAngle=isInteract?0.22:0;
+  ctx.save();
+  ctx.translate(x,bY-4*S);ctx.rotate(bendAngle*faceDir);ctx.translate(-x,-(bY-4*S));
+  // Shadow
+  ctx.fillStyle='rgba(0,0,0,0.18)';ctx.beginPath();ctx.ellipse(x,bY+1,13*S,3.5*S,0,0,Math.PI*2);ctx.fill();
+  // Shoes
+  ctx.fillStyle='#111';
+  const shoe1x=x+(-4+legSwing)*faceDir,shoe1y=bY+18*S;
+  const shoe2x=x+(4-legSwing)*faceDir,shoe2y=bY+18*S;
+  ctx.save();ctx.translate(shoe1x,shoe1y);ctx.scale(faceDir,1);ctx.beginPath();ctx.ellipse(3,0,7*S,3*S,0,0,Math.PI*2);ctx.fill();ctx.restore();
+  ctx.save();ctx.translate(shoe2x,shoe2y);ctx.scale(faceDir,1);ctx.beginPath();ctx.ellipse(3,0,7*S,3*S,0,0,Math.PI*2);ctx.fill();ctx.restore();
+  // Legs
+  ctx.strokeStyle=pantColor;ctx.lineWidth=7*S;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x,bY+3*S);ctx.lineTo(shoe1x,shoe1y-2);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x,bY+3*S);ctx.lineTo(shoe2x,shoe2y-2);ctx.stroke();
+  // Belt
+  ctx.fillStyle='#1c1917';ctx.beginPath();ctx.roundRect(x-8*S,bY-5*S,16*S,4*S,1);ctx.fill();
+  ctx.fillStyle='#fbbf24';ctx.beginPath();ctx.roundRect(x-3*S,bY-5*S,6*S,4*S,1);ctx.fill();
+  // Body
+  ctx.fillStyle=shirtColor;ctx.beginPath();ctx.roundRect(x-9*S,bY-24*S,18*S,20*S,3*S);ctx.fill();
+  ctx.fillStyle='rgba(0,0,0,0.13)';
+  const shadeSide=faceDir>0?x-9*S:x+3*S;
+  ctx.beginPath();ctx.roundRect(shadeSide,bY-24*S,6*S,20*S,2*S);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.18)';ctx.fillRect(x-1*S,bY-24*S,2*S,18*S);
+  ctx.fillStyle='rgba(255,255,255,0.22)';
+  ctx.beginPath();ctx.moveTo(x-4*S,bY-24*S);ctx.lineTo(x,bY-20*S);ctx.lineTo(x+4*S,bY-24*S);ctx.fill();
+  // Neck
+  ctx.fillStyle=skinColor;ctx.beginPath();ctx.roundRect(x-3*S,bY-29*S,6*S,8*S,2*S);ctx.fill();
+  // Arms
+  ctx.strokeStyle=shirtColor;ctx.lineWidth=6*S;ctx.lineCap='round';
+  if(p.carrying){
+    ctx.beginPath();ctx.moveTo(x-8*S,bY-18*S);ctx.lineTo(x-5*S,bY-40*S);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x+8*S,bY-18*S);ctx.lineTo(x+5*S,bY-40*S);ctx.stroke();
+    ctx.fillStyle=skinColor;
+    ctx.beginPath();ctx.ellipse(x-5*S,bY-40*S,4*S,4*S,0,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.ellipse(x+5*S,bY-40*S,4*S,4*S,0,0,Math.PI*2);ctx.fill();
+  } else if(isInteract){
+    ctx.beginPath();ctx.moveTo(x+7*S*faceDir,bY-18*S);ctx.lineTo(x+18*S*faceDir,bY-12*S);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x-7*S*faceDir,bY-18*S);ctx.lineTo(x-9*S*faceDir,bY-8*S);ctx.stroke();
+    ctx.fillStyle=skinColor;
+    ctx.beginPath();ctx.ellipse(x+18*S*faceDir,bY-12*S,4*S,4*S,0,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.ellipse(x-9*S*faceDir,bY-8*S,4*S,4*S,0,0,Math.PI*2);ctx.fill();
+  } else {
+    ctx.beginPath();ctx.moveTo(x-8*S,bY-20*S);ctx.lineTo(x+(-11+armSwing)*S,bY-6*S);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x+8*S,bY-20*S);ctx.lineTo(x+(11-armSwing)*S,bY-6*S);ctx.stroke();
+    ctx.fillStyle=skinColor;
+    ctx.beginPath();ctx.ellipse(x+(-11+armSwing)*S,bY-6*S,4*S,4*S,0,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.ellipse(x+(11-armSwing)*S,bY-6*S,4*S,4*S,0,0,Math.PI*2);ctx.fill();
+  }
+  // Head
+  const headOffX=faceDir*1.5*S;
+  ctx.fillStyle=skinColor;ctx.beginPath();ctx.ellipse(x+headOffX,bY-35*S,7.5*S,9*S,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='rgba(0,0,0,0.10)';ctx.beginPath();ctx.ellipse(x+headOffX-faceDir*3*S,bY-35*S,4*S,9*S,0,0,Math.PI*2);ctx.fill();
+  const fx=x+headOffX;
+  const eyeFront=fx+faceDir*2.5*S;
+  const eyeBack=fx+faceDir*0.5*S;
+  ctx.fillStyle='#1a0a00';
+  ctx.beginPath();ctx.ellipse(eyeFront,bY-36*S,2*S,2.2*S,0,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.ellipse(eyeBack,bY-36*S,1.2*S,1.8*S,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.65)';
+  ctx.beginPath();ctx.ellipse(eyeFront+faceDir*0.5*S,bY-37*S,0.8*S,1*S,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#2d1000';ctx.lineWidth=1.8*S;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(eyeFront-2*S,bY-40*S);ctx.quadraticCurveTo(eyeFront,bY-41.5*S,eyeFront+2*S,bY-40*S);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(eyeBack-1.5*S,bY-40*S);ctx.quadraticCurveTo(eyeBack,bY-41.5*S,eyeBack+1.5*S,bY-40*S);ctx.stroke();
+  ctx.fillStyle='rgba(0,0,0,0.18)';ctx.beginPath();ctx.ellipse(fx+faceDir*1*S,bY-33*S,1.5*S,2*S,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#150800';
+  ctx.beginPath();ctx.ellipse(fx+faceDir*0.5*S-2*S,bY-29.5*S,2.5*S,1.5*S,0.15,0,Math.PI);ctx.fill();
+  ctx.beginPath();ctx.ellipse(fx+faceDir*0.5*S+2*S,bY-29.5*S,2.5*S,1.5*S,-0.15,0,Math.PI);ctx.fill();
+  ctx.strokeStyle='rgba(0,0,0,0.30)';ctx.lineWidth=1.2*S;
+  ctx.beginPath();ctx.moveTo(fx-2*S,bY-27.5*S);ctx.lineTo(fx+2*S,bY-27.5*S);ctx.stroke();
+  ctx.fillStyle='#090300';
+  ctx.beginPath();ctx.ellipse(x+headOffX,bY-42*S,7.5*S,5*S,0,Math.PI,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.ellipse(x+headOffX-faceDir*6*S,bY-38*S,2.5*S,4*S,faceDir*0.35,0,Math.PI*2);ctx.fill();
+  // Hard hat
+  ctx.fillStyle=hatColor;
+  ctx.beginPath();ctx.ellipse(x+headOffX,bY-43.5*S,11*S,3*S,0,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.ellipse(x+headOffX,bY-46.5*S,9*S,5.5*S,0,Math.PI,Math.PI*2);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.22)';ctx.beginPath();ctx.ellipse(x+headOffX-2.5*S,bY-50*S,3*S,1.8*S,-0.3,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.30)';ctx.fillRect(x+headOffX-9*S,bY-44.5*S,18*S,1.5*S);
+  // Sack on head
+  if(p.carrying){
+    ctx.fillStyle='rgba(210,190,130,0.65)';ctx.beginPath();ctx.ellipse(x+headOffX,bY-44.5*S,8*S,3*S,0,0,Math.PI*2);ctx.fill();
+    const sackW=22*S,sackH=13*S;
+    const sackX=x+headOffX-sackW/2;const sackY=bY-57*S-sackH;
+    ctx.fillStyle='rgba(0,0,0,0.22)';ctx.beginPath();ctx.ellipse(x+headOffX,sackY+sackH,sackW/2+2,4,0,0,Math.PI*2);ctx.fill();
+    const sg=ctx.createLinearGradient(sackX,sackY,sackX+sackW,sackY+sackH);
+    sg.addColorStop(0,'#d4aa48');sg.addColorStop(0.45,'#b8933a');sg.addColorStop(1,'#8c6e28');
+    ctx.fillStyle=sg;ctx.beginPath();ctx.roundRect(sackX,sackY,sackW,sackH,4);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,0.24)';ctx.beginPath();ctx.roundRect(sackX,sackY,sackW,4,{upperLeft:4,upperRight:4});ctx.fill();
+    ctx.strokeStyle='rgba(70,45,8,0.28)';ctx.lineWidth=0.9;
+    [0.22,0.45,0.68,0.88].forEach(f=>{ctx.beginPath();ctx.moveTo(sackX+sackW*f,sackY+2);ctx.lineTo(sackX+sackW*f,sackY+sackH-2);ctx.stroke();});
+    ctx.strokeStyle='#7c5c20';ctx.lineWidth=2.2;
+    ctx.beginPath();ctx.moveTo(sackX+sackW*0.2,sackY+sackH);ctx.lineTo(sackX,sackY+sackH+4);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(sackX+sackW*0.8,sackY+sackH);ctx.lineTo(sackX+sackW,sackY+sackH+4);ctx.stroke();
+    ctx.fillStyle='#6b4226';ctx.beginPath();ctx.ellipse(x+headOffX,sackY+sackH+2,4,3,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,0.72)';ctx.font=`bold ${Math.round(5.5*S)}px sans-serif`;ctx.textAlign='center';
+    ctx.fillText('50 kg',x+headOffX,sackY+sackH/2+3);ctx.textAlign='left';
+  }
+  // Sack on ground during interact
+  if(isInteract&&!p.carrying){
+    const ssx=x+faceDir*18*S;const ssy=bY-3*S;const sw=18*S,sh=11*S;
+    const sg2=ctx.createLinearGradient(ssx-sw/2,ssy-sh,ssx+sw/2,ssy);
+    sg2.addColorStop(0,'#d4aa48');sg2.addColorStop(1,'#8c6e28');
+    ctx.fillStyle=sg2;ctx.beginPath();ctx.roundRect(ssx-sw/2,ssy-sh,sw,sh,3);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,0.20)';ctx.beginPath();ctx.roundRect(ssx-sw/2,ssy-sh,sw,3,{upperLeft:3,upperRight:3});ctx.fill();
+  }
+  ctx.restore();ctx.restore();
+
+  // Operation label
+  const labelText=p.type==='load'?(p.phase==='leave'?'✓ LOADED':'LOADING IN'):(p.phase==='leave'?'✓ PICKED':'PICKING OUT');
+  const labelColor=p.type==='load'?'rgba(21,128,61,0.92)':'rgba(185,28,28,0.92)';
+  ctx.fillStyle=labelColor;
+  const labelY=y-52*S-(p.carrying?14*S:0)-8;
+  const lw=ctx.measureText(labelText).width+10;
+  ctx.beginPath();ctx.roundRect(x-lw/2,labelY,lw,14,3);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='bold 8px monospace';ctx.textAlign='center';
+  ctx.fillText(labelText,x,labelY+10);
+
+  if(p.phase!=='leave'&&p.targetRow!=null){
+    const baseY=getBaseY(H);
+    const rowLineY=baseY-p.targetRow*(ROW_H+2)-ROW_H/2;
+    const rowLabel='ROW '+(p.targetRow+1);
+    const rw=ctx.measureText(rowLabel).width+8;
+    const rx=p.type==='load'?(BASE_X-4-rw):(stackEdgeRight()+28);
+    ctx.fillStyle=p.type==='load'?'rgba(21,128,61,0.90)':'rgba(185,28,28,0.90)';
+    ctx.beginPath();ctx.roundRect(rx,rowLineY-7,rw,14,3);ctx.fill();
+    ctx.fillStyle='#fff';ctx.font='bold 8px monospace';
+    ctx.fillText(rowLabel,rx+4,rowLineY+4);
+    ctx.strokeStyle=p.type==='load'?'rgba(21,128,61,0.55)':'rgba(185,28,28,0.55)';
+    ctx.lineWidth=1.2;ctx.setLineDash([3,3]);
+    ctx.beginPath();
+    ctx.moveTo(p.type==='load'?rx+rw:rx,rowLineY);
+    ctx.lineTo(p.type==='load'?BASE_X:stackEdgeRight()+4,rowLineY);
+    ctx.stroke();ctx.setLineDash([]);
+  }
+  ctx.textAlign='left';
+}
+
+// ═══════════════════════════════════════════════════
+//  TOAST SYSTEM
+// ═══════════════════════════════════════════════════
+function showToast(msg, type='info', duration=3000){
+  const container = document.getElementById('toast-container');
+  const icons = {success:'✅', info:'ℹ️', warn:'⚠️'};
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<span class="toast-icon">${icons[type]||'ℹ️'}</span><span class="toast-msg">${msg}</span><span class="toast-close" onclick="this.parentElement.remove()">✕</span>`;
+  container.appendChild(toast);
+  setTimeout(()=>{ toast.style.opacity='0'; toast.style.transition='opacity .3s'; setTimeout(()=>toast.remove(), 300); }, duration);
+}
+
+// ═══════════════════════════════════════════════════
+//  MODAL SYSTEM
+// ═══════════════════════════════════════════════════
+function openModal(title, bodyHTML, actionLabel, actionFn){
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = bodyHTML;
+  const ab = document.getElementById('modal-action-btn');
+  if(actionLabel && actionFn){
+    ab.style.display='block'; ab.textContent=actionLabel;
+    ab.onclick = actionFn;
+  } else { ab.style.display='none'; }
+  document.getElementById('modal').style.display='flex';
+}
+function closeModal(){ document.getElementById('modal').style.display='none'; }
+
+// ═══════════════════════════════════════════════════
+//  NAV TABS
+// ═══════════════════════════════════════════════════
+function navTo(btn, section){
+  document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(section === 'dashboard'){
+    document.getElementById('main-area').style.display='';
+    showToast('Dashboard view active', 'info', 1800);
+  } else if(section === 'reports'){
+    showReportsModal();
+  } else if(section === 'analytics'){
+    showAnalyticsModal();
+  } else if(section === 'settings'){
+    showSettingsModal();
+  }
+}
+
+function showReportsModal(){
+  const rows = WHS.map(w=>{
+    const tot = w.godams.reduce((s,g)=>s+ST[g.id].stacks,0);
+    const cap = w.godams.reduce((s,g)=>s+ST[g.id].cap,0);
+    const inn = w.godams.reduce((s,g)=>s+ST[g.id].todayIn,0);
+    const out = w.godams.reduce((s,g)=>s+ST[g.id].todayOut,0);
+    return `<tr style="border-bottom:1px solid #f1f5f9">
+      <td style="padding:8px 10px;font-weight:600">${w.name}</td>
+      <td style="padding:8px 10px;color:#64748b">${w.loc}</td>
+      <td style="padding:8px 10px;font-family:monospace">${tot}/${cap}</td>
+      <td style="padding:8px 10px;color:#15803d;font-weight:600">+${inn}</td>
+      <td style="padding:8px 10px;color:#dc2626;font-weight:600">-${out}</td>
+      <td style="padding:8px 10px"><span style="font-size:10px;padding:2px 8px;border-radius:10px;background:${Math.round(tot/cap*100)<30?'#fee2e2':Math.round(tot/cap*100)<60?'#fef3c7':'#dcfce7'};color:${Math.round(tot/cap*100)<30?'#991b1b':Math.round(tot/cap*100)<60?'#92400e':'#166534'}">${Math.round(tot/cap*100)}%</span></td>
+    </tr>`;
+  }).join('');
+  openModal('📊 Warehouse Reports — Rabi 2025', `
+    <div style="margin-bottom:12px;font-size:11px;color:#64748b">Generated: ${new Date().toLocaleString('en-PK')} · PASSCO Punjab Division</div>
+    <table style="width:100%;border-collapse:collapse;font-size:11px;">
+      <thead><tr style="background:#f8fafc;font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;">
+        <th style="padding:8px 10px;text-align:left">Warehouse</th>
+        <th style="padding:8px 10px;text-align:left">Location</th>
+        <th style="padding:8px 10px;text-align:left">Stacks</th>
+        <th style="padding:8px 10px;text-align:left">Loaded</th>
+        <th style="padding:8px 10px;text-align:left">Picked</th>
+        <th style="padding:8px 10px;text-align:left">Utilization</th>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div style="margin-top:14px;padding:10px;background:#eff6ff;border-radius:8px;border:1px solid #bfdbfe;font-size:11px;color:#1d4ed8">
+      📋 Total Events Today: <strong>${totalEvents}</strong> &nbsp;·&nbsp; Loaded: <strong>+${totalLoaded}</strong> &nbsp;·&nbsp; Picked: <strong>-${totalPicked}</strong>
+    </div>`, 'Download CSV', ()=>downloadCSV());
+}
+
+function showAnalyticsModal(){
+  const godamRows = WHS.flatMap(w=>w.godams.map(g=>{
+    const s = ST[g.id];
+    const pct = Math.round(s.stacks/s.cap*100);
+    return `<tr style="border-bottom:1px solid #f1f5f9">
+      <td style="padding:8px 10px;font-weight:600">${g.name}</td>
+      <td style="padding:8px 10px;color:#64748b">${w.name}</td>
+      <td style="padding:8px 10px">${s.incharge}</td>
+      <td style="padding:8px 10px;font-family:monospace">${s.stacks}/${s.cap}</td>
+      <td style="padding:8px 10px;color:#15803d">+${s.todayIn}</td>
+      <td style="padding:8px 10px;color:#dc2626">-${s.todayOut}</td>
+      <td style="padding:8px 10px">
+        <div style="display:flex;align-items:center;gap:6px">
+          <div style="flex:1;height:5px;background:#e2e8f0;border-radius:3px;overflow:hidden;min-width:60px">
+            <div style="height:100%;width:${pct}%;background:${pct<30?'#dc2626':pct<60?'#d97706':'#16a34a'};border-radius:3px"></div>
+          </div>
+          <span style="font-size:9px;font-weight:700;font-family:monospace">${pct}%</span>
+        </div>
+      </td>
+    </tr>`;
+  })).join('');
+  openModal('📈 Analytics — Godam Breakdown', `
+    <div style="margin-bottom:12px;font-size:11px;color:#64748b">Detailed per-godam analytics · Live data as of ${now()}</div>
+    <table style="width:100%;border-collapse:collapse;font-size:11px;">
+      <thead><tr style="background:#f8fafc;font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;">
+        <th style="padding:8px 10px;text-align:left">Godam</th>
+        <th style="padding:8px 10px;text-align:left">Warehouse</th>
+        <th style="padding:8px 10px;text-align:left">Incharge</th>
+        <th style="padding:8px 10px;text-align:left">Stacks</th>
+        <th style="padding:8px 10px;text-align:left">In</th>
+        <th style="padding:8px 10px;text-align:left">Out</th>
+        <th style="padding:8px 10px;text-align:left">Utilization</th>
+      </thead>
+      <tbody>${godamRows}</tbody>
+    </table>`, null, null);
+}
+
+function showSettingsModal(){
+  openModal('⚙️ System Settings', `
+    <div style="display:flex;flex-direction:column;gap:14px;font-size:12px;">
+      <div style="padding:12px;border:1px solid var(--border);border-radius:8px;">
+        <div style="font-weight:700;margin-bottom:6px;color:var(--gray-800)">🎥 Camera Settings</div>
+        <label style="display:flex;align-items:center;gap:8px;margin-bottom:6px;cursor:pointer">
+          <input type="checkbox" checked> AI Vision Stack Counting
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+          <input type="checkbox" checked> Worker Detection
+        </label>
+      </div>
+      <div style="padding:12px;border:1px solid var(--border);border-radius:8px;">
+        <div style="font-weight:700;margin-bottom:6px;color:var(--gray-800)">🔔 Alert Thresholds</div>
+        <label style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          Low Capacity Warning (%) <input type="number" value="30" min="5" max="50" style="width:60px;padding:3px 6px;border:1px solid var(--border);border-radius:4px;font-size:11px">
+        </label>
+        <label style="display:flex;align-items:center;gap:8px">
+          High Utilization Warning (%) <input type="number" value="85" min="50" max="100" style="width:60px;padding:3px 6px;border:1px solid var(--border);border-radius:4px;font-size:11px">
+        </label>
+      </div>
+      <div style="padding:12px;border:1px solid var(--border);border-radius:8px;">
+        <div style="font-weight:700;margin-bottom:6px;color:var(--gray-800)">⏱️ Sync Interval</div>
+        <label style="display:flex;align-items:center;gap:8px">
+          Auto-event interval (ms)
+          <input type="number" value="2800" min="500" max="10000" style="width:80px;padding:3px 6px;border:1px solid var(--border);border-radius:4px;font-size:11px">
+        </label>
+      </div>
+      <div style="padding:10px 12px;background:#eff6ff;border-radius:8px;border:1px solid #bfdbfe;font-size:11px;color:#1d4ed8">
+        ℹ️ Platform: PASSCO Punjab Wheat Intelligence v2.4 · All settings are session-local
+      </div>
+    </div>`, 'Save Settings', ()=>{ showToast('Settings saved successfully','success'); closeModal(); });
+}
+
+// ═══════════════════════════════════════════════════
+//  SIDEBAR NAVIGATION
+// ═══════════════════════════════════════════════════
+function sidebarNav(el, section){
+  document.querySelectorAll('.sidebar-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+  if(section === 'overview'){
+    document.getElementById('main-area').scrollTo({top:0, behavior:'smooth'});
+    showToast('Showing overview','info',1500);
+  } else if(section === 'actlog'){
+    showFullActivityLog();
+  } else if(section === 'alerts'){
+    showAlertsModal();
+  } else if(section === 'inventory'){
+    showInventoryModal();
+  }
+}
+
+function showFullActivityLog(){
+  const list = document.getElementById('act-list');
+  const items = list ? list.innerHTML : '<p style="color:#64748b;font-size:11px">No events yet</p>';
+  openModal('📋 Full Activity Log — All Godams', `
+    <div style="margin-bottom:10px;font-size:11px;color:#64748b">${totalEvents} events recorded today · Live updating</div>
+    <div style="max-height:400px;overflow-y:auto;">${items}</div>`, null, null);
+}
+
+function showAlertsModal(){
+  const box = document.getElementById('alert-box');
+  openModal('🚨 System Alerts', `
+    <div style="margin-bottom:10px;font-size:11px;color:#64748b">Last updated: ${now()}</div>
+    ${box ? box.innerHTML : ''}`, null, null);
+}
+
+function showInventoryModal(){
+  const rows = WHS.flatMap(w=>w.godams.map(g=>{
+    const s = ST[g.id];
+    const sacks = s.stacks * 20;
+    const kg = sacks * 50;
+    const tonnes = (kg/1000).toFixed(1);
+    return `<tr style="border-bottom:1px solid #f1f5f9">
+      <td style="padding:8px 10px;font-weight:600">${g.name}</td>
+      <td style="padding:8px 10px;color:#64748b">${w.name}</td>
+      <td style="padding:8px 10px;font-family:monospace">${s.stacks}</td>
+      <td style="padding:8px 10px;font-family:monospace">${sacks.toLocaleString()}</td>
+      <td style="padding:8px 10px;font-family:monospace">${tonnes} T</td>
+      <td style="padding:8px 10px">${s.incharge}</td>
+    </tr>`;
+  })).join('');
+  const totalSacks = Object.values(ST).reduce((a,g)=>a+(g.stacks*20),0);
+  const totalTonnes = (totalSacks*50/1000).toFixed(1);
+  openModal('📦 Inventory — Wheat Stock Summary', `
+    <div style="margin-bottom:12px;font-size:11px;color:#64748b">Unit: 1 stack = 20 sacks × 50kg · Season: Rabi 2025</div>
+    <table style="width:100%;border-collapse:collapse;font-size:11px;">
+      <thead><tr style="background:#f8fafc;font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;">
+        <th style="padding:8px 10px;text-align:left">Godam</th>
+        <th style="padding:8px 10px;text-align:left">Warehouse</th>
+        <th style="padding:8px 10px;text-align:left">Stacks</th>
+        <th style="padding:8px 10px;text-align:left">Sacks</th>
+        <th style="padding:8px 10px;text-align:left">Metric Tons</th>
+        <th style="padding:8px 10px;text-align:left">Incharge</th>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div style="margin-top:14px;padding:10px;background:#f0fdf4;border-radius:8px;border:1px solid #bbf7d0;font-size:11px;color:#15803d;font-weight:600">
+      🌾 Total Inventory: ${totalSacks.toLocaleString()} sacks · ${totalTonnes} Metric Tonnes
+    </div>`, null, null);
+}
+
+// ═══════════════════════════════════════════════════
+//  EXPORT & REFRESH
+// ═══════════════════════════════════════════════════
+function exportReport(){
+  showToast('Generating CSV report...','info',1500);
+  setTimeout(()=>downloadCSV(), 600);
+}
+
+function downloadCSV(){
+  const header = 'Warehouse,Location,Godam,Incharge,Stacks,Capacity,Utilization%,Loaded Today,Picked Today\n';
+  const rows = WHS.flatMap(w=>w.godams.map(g=>{
+    const s=ST[g.id];
+    const pct=Math.round(s.stacks/s.cap*100);
+    return `${w.name},"${w.loc}",${g.name},${s.incharge},${s.stacks},${s.cap},${pct},${s.todayIn},${s.todayOut}`;
+  })).join('\n');
+  const blob = new Blob([header+rows], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `PASSCO_Wheat_Report_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  showToast('Report downloaded successfully!','success');
+  closeModal();
+}
+
+function refreshAll(){
+  showToast('Refreshing all godam data...','info',1500);
+  WHS.forEach(w=>w.godams.forEach(g=>{
+    updateBar(g.id);
+  }));
+  updateKPIs();
+  buildMiniChart();
+  setTimeout(()=>showToast('All godams refreshed ✓','success',2000), 1000);
+}
+
+// ═══════════════════════════════════════════════════
+//  PER-GODAM ACTIVITY LOG
+// ═══════════════════════════════════════════════════
+const godamEventCounts = {};
+
+function toggleGodamLog(gid){
+  const body = document.getElementById('gal-'+gid);
+  const hdr = body ? body.previousElementSibling : null;
+  if(!body) return;
+  const isOpen = body.style.display === 'block';
+  body.style.display = isOpen ? 'none' : 'block';
+  if(hdr) hdr.classList.toggle('open', !isOpen);
+}
+
+function addGodamActivityLog(gid, type, count, whName, gName){
+  const isLoad = type === 'load';
+  const container = document.getElementById('gal-'+gid);
+  if(!container) return;
+
+  // Increment count
+  godamEventCounts[gid] = (godamEventCounts[gid]||0) + 1;
+  const countEl = document.getElementById('gal-count-'+gid);
+  const lastEl = document.getElementById('gal-last-'+gid);
+  if(countEl) countEl.textContent = godamEventCounts[gid]+' event'+(godamEventCounts[gid]===1?'':'s');
+  if(lastEl) lastEl.textContent = 'Last: '+now()+' · click to '+(document.getElementById('gal-'+gid)&&document.getElementById('gal-'+gid).style.display==='block'?'collapse':'expand');
+
+  const s = ST[gid];
+  const pct = Math.round(s.stacks/s.cap*100);
+  const badgeColor = isLoad ? {bg:'#dcfce7',color:'#166534',text:'LOAD-IN'} : {bg:'#fee2e2',color:'#991b1b',text:'PICK-OUT'};
+
+  const item = document.createElement('div');
+  item.className = 'gal-item';
+  item.style.animation = 'slideDown .2s ease';
+  item.innerHTML = `
+    <div class="gal-dot" style="background:${isLoad?'#16a34a':'#dc2626'}"></div>
+    <span class="gal-txt">
+      <strong style="color:${isLoad?'#15803d':'#dc2626'}">${isLoad?'+':'−'}${count} sacks</strong>
+      ${isLoad?'loaded in':'picked out'}
+      · Stack count: <strong>${s.stacks}/${s.cap}</strong> (${pct}%)
+      · Incharge: ${s.incharge}
+    </span>
+    <span class="gal-badge" style="background:${badgeColor.bg};color:${badgeColor.color}">${badgeColor.text}</span>
+    <span class="gal-time">${now()}</span>`;
+  container.insertBefore(item, container.firstChild);
+  // Keep max 20 per godam
+  if(container.children.length > 20) container.removeChild(container.lastChild);
+}
+function startLoop(){
+  (function draw(){
+    tickWorkers();
+    WHS.forEach(w=>w.godams.forEach(g=>drawScene(g.id)));
+    requestAnimationFrame(draw);
+  })();
+}
+
+function startClocks(){
+  setInterval(()=>{
+    const t=now();
+    document.getElementById('hdr-time').textContent=t;
+    document.getElementById('last-sync').textContent=t;
+    document.querySelectorAll('[id^="ct-"]').forEach(el=>el.textContent=t);
+  },1000);
+  document.getElementById('hdr-date').textContent=dateStr().split(',').slice(1).join(',').trim().split(' ').slice(0,3).join(' ');
+  document.getElementById('ftr-date').textContent=dateStr();
+  document.getElementById('init-time').textContent=now();
+  document.getElementById('last-audit').textContent=new Date().toLocaleDateString('en-PK',{month:'short',day:'numeric'});
+  // Init per-godam log timestamps
+  WHS.forEach(w=>w.godams.forEach(g=>{
+    const el=document.getElementById('gal-init-'+g.id);
+    if(el)el.textContent=now();
+  }));
+}
+
+function autoEvents(){
+  setInterval(()=>{
+    const all=WHS.flatMap(w=>w.godams.map(g=>({gid:g.id,wn:w.name,gn:g.name})));
+    const pick=all[Math.floor(Math.random()*all.length)];
+    triggerEvent(pick.gid,pick.wn,pick.gn);
+  },2800);
+}
+
+// ═══════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════
+buildDOM();
+WHS.forEach(w=>w.godams.forEach(g=>updateBar(g.id)));
+startLoop();
+startClocks();
+autoEvents();
+updateKPIs();
+</script>
+</body>
+</html>
